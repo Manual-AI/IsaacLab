@@ -243,6 +243,11 @@ all = [
     "isaaclab-dev[sb3,skrl,rl-games,rsl-rl,viser,rerun,ov]",
 ]
 
+[dependency-groups]
+# Preserve the source-checkout defaults for stock tasks using legacy bridge configurations.
+# Dependency groups are not installed by downstream consumers of isaaclab-dev.
+legacy-isaacsim-bridge = ["isaaclab-isaacsim"]
+
 # Single source of truth for externally-pinned versions, read by docs/conf.py, the
 # wheel builder, and CI. TOML cannot interpolate, so the pins in [project.dependencies],
 # the extras above, and [tool.uv].override-dependencies mirror these values;
@@ -421,6 +426,7 @@ explicit = true
 [tool.uv]
 index-strategy = "unsafe-best-match"
 prerelease = "allow"
+default-groups = ["legacy-isaacsim-bridge"]
 # Platforms Isaac Lab supports (docs/source/isaaclab/installation.rst and the
 # install CI matrix): Ubuntu 22.04 x86_64, Linux aarch64 (DGX Spark / Jetson), and
 # Windows 11 x86_64. Restricting the resolution universe keeps macOS and other

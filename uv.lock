@@ -2069,6 +2069,9 @@ wandb = [
     { name = "wandb" },
 ]
 
+[package.dev-dependencies]
+legacy-isaacsim-bridge = [{ name = "isaaclab-isaacsim" }]
+
 [package.metadata]
 requires-dist = [
     { name = "aiohttp", marker = "extra == 'rl-games'", specifier = ">=3.14.3" },
@@ -2214,6 +2217,9 @@ requires-dist = [
     { name = "warp-lang", specifier = "==1.17.0" },
 ]
 provides-extras = ["tetrahedralization", "video", "optix", "newton-neural", "importers", "test", "dev", "sb3", "skrl", "skrl-jax", "rl-games", "wandb", "rsl-rl", "torchrl", "viser", "rerun", "isaacsim", "ov", "ovphysx", "ovrtx", "mimic", "teleop", "ovxr", "rlinf", "leapp", "fovi", "all"]
+
+[package.metadata.requires-dev]
+legacy-isaacsim-bridge = [{ name = "isaaclab-isaacsim", editable = "source/isaaclab_isaacsim" }]
 
 [[package]]
 name = "isaaclab-experimental"
