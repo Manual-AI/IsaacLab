@@ -13,10 +13,7 @@ from typing_extensions import deprecated
 
 from ...utils import configclass
 
-# Names that moved out of this submodule into ``isaaclab_isaacsim.sim.schemas.schemas_cfg``.
-# Resolved lazily so callers using ``from isaaclab.sim.schemas.schemas_cfg import
-# RigidBodyPropertiesCfg`` continue to work without importing ``isaaclab_isaacsim`` at module
-# load time.
+# Resolve legacy PhysX configuration exports on first access.
 _PHYSX_FORWARDS = frozenset(
     {
         "RigidBodyPropertiesCfg",
@@ -64,16 +61,9 @@ _NEWTON_FORWARDS = frozenset(
 
 def __getattr__(name):
     if name in _PHYSX_FORWARDS:
-        try:
-            from isaaclab_isaacsim.sim.schemas import schemas_cfg as _physx_cfg
-        except ImportError as e:
-            raise ImportError(
-                f"'isaaclab.sim.schemas.schemas_cfg.{name}' has moved to"
-                " 'isaaclab_isaacsim.sim.schemas.schemas_cfg'. Install the isaaclab_isaacsim"
-                " extension or update your import. This forwarding shim is scheduled for"
-                " removal in 4.0."
-            ) from e
-        return getattr(_physx_cfg, name)
+        from . import physx_schema_cfg as schema_cfg
+
+        return getattr(schema_cfg, name)
     if name in _NEWTON_FORWARDS:
         try:
             from isaaclab_newton.sim.schemas import schemas_cfg as _newton_cfg

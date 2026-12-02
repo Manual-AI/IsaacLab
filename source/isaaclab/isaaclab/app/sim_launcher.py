@@ -16,12 +16,11 @@ import warnings
 from collections.abc import Generator, Mapping
 from contextlib import contextmanager
 from dataclasses import is_dataclass
+from importlib.util import find_spec
 from types import SimpleNamespace
 from typing import Any
 
 import torch
-from isaaclab_isaacsim.physics import PhysxCfg
-from isaaclab_isaacsim.renderers import IsaacRtxRendererCfg
 from isaaclab_newton.physics import NewtonCfg, VBDSolverCfg
 from isaaclab_ov.physics import OvPhysxCfg
 from isaaclab_ov.renderers import OVRTXRendererCfg
@@ -209,6 +208,26 @@ def _declare_viewer_camera(
     return name, visualizer, *declared
 
 
+def _physics_from_selector(name: str) -> PhysicsCfg:
+    """Create the selected physics configuration without loading unused backends."""
+    if name == "physx":
+        isaacsim_physx = None
+        if find_spec("isaaclab_isaacsim") is not None:
+            from isaaclab_isaacsim.physics import PhysxCfg  # noqa: PLC0415
+
+            isaacsim_physx = PhysxCfg()
+        return PhysxAutoCfg(isaacsim_physx=isaacsim_physx, ovphysx=OvPhysxCfg())
+    if name == "isaacsim_physx":
+        from isaaclab_isaacsim.physics import PhysxCfg  # noqa: PLC0415
+
+        return PhysxCfg()
+    return {
+        "ovphysx": OvPhysxCfg,
+        "newton_mjwarp": NewtonCfg,
+        "newton_vbd": lambda: NewtonCfg(solver_cfg=VBDSolverCfg()),
+    }[name]()
+
+
 def validate_launch(  # noqa: C901
     cfg, launcher_args: argparse.Namespace | dict | None = None
 ) -> tuple[tuple[Any, ...], tuple[str, ...]]:
@@ -239,15 +258,8 @@ def validate_launch(  # noqa: C901
     cfg = SimulationCfg() if cfg is None else cfg
     physics = None
     if launcher_args.get("physics"):
-        physics_options = {
-            "physx": lambda: PhysxAutoCfg(isaacsim_physx=PhysxCfg(), ovphysx=OvPhysxCfg()),
-            "isaacsim_physx": PhysxCfg,
-            "ovphysx": OvPhysxCfg,
-            "newton_mjwarp": NewtonCfg,
-            "newton_vbd": lambda: NewtonCfg(solver_cfg=VBDSolverCfg()),
-        }
         warn_kit_selector(launcher_args["physics"], stacklevel=3)
-        physics = physics_options[launcher_args["physics"]]()
+        physics = _physics_from_selector(launcher_args["physics"])
     visualizer_types = {
         "kit": KitBackendCfg,
         "newton": NewtonGLBackendCfg,
@@ -405,9 +417,14 @@ def validate_launch(  # noqa: C901
         if isinstance(node, PhysxAutoCfg):
             replacements[id(node)] = _resolve_physx_auto_cfg(node, bool(kit_sources))
         elif isinstance(node, RendererCfg) and node.renderer_type == "auto_rtx":
-            renderer = IsaacRtxRendererCfg() if kit_sources else OVRTXRendererCfg()
-            if kit_sources and hasattr(node, "global_settings"):
-                renderer.global_settings = node.global_settings
+            if kit_sources:
+                from isaaclab_isaacsim.renderers import IsaacRtxRendererCfg  # noqa: PLC0415
+
+                renderer = IsaacRtxRendererCfg()
+                if hasattr(node, "global_settings"):
+                    renderer.global_settings = node.global_settings
+            else:
+                renderer = OVRTXRendererCfg()
             replacements[id(node)] = renderer
         elif isinstance(node, VisualizerCfg) and max_visible is not None:
             node.max_visible_envs = max_visible

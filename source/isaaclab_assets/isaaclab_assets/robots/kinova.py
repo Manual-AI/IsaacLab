@@ -14,12 +14,12 @@ The following configuration parameters are available:
 Reference: https://github.com/Kinovarobotics/kinova-ros
 """
 
-from isaaclab_isaacsim.sim.schemas import PhysxArticulationCfg, PhysxRigidBodyCfg
 from isaaclab_newton.sim.schemas import NewtonArticulationCfg
 
 import isaaclab.sim as sim_utils
 from isaaclab.actuators import ImplicitActuatorCfg
 from isaaclab.assets.articulation import ArticulationCfg
+from isaaclab.sim.schemas.physx_schema_cfg import PhysxArticulationCfg, PhysxRigidBodyCfg
 from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR
 
 ##

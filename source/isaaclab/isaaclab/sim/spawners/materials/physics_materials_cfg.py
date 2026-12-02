@@ -14,10 +14,7 @@ from isaaclab.utils import configclass
 
 from ...schemas.schemas_cfg import SchemaFragment
 
-# Names that moved out of this submodule into ``isaaclab_isaacsim.sim.spawners.materials.physics_materials_cfg``.
-# Resolved lazily so callers using ``from isaaclab.sim.spawners.materials.physics_materials_cfg
-# import RigidBodyMaterialCfg`` continue to work without importing ``isaaclab_isaacsim`` at module
-# load time.
+# Resolve legacy PhysX configuration exports on first access.
 _PHYSX_FORWARDS = frozenset(
     {
         "DeformableBodyMaterialCfg",
@@ -32,16 +29,9 @@ _PHYSX_FORWARDS = frozenset(
 
 def __getattr__(name):
     if name in _PHYSX_FORWARDS:
-        try:
-            from isaaclab_isaacsim.sim.spawners.materials import physics_materials_cfg as _physx_mat_cfg
-        except ImportError as e:
-            raise ImportError(
-                f"'isaaclab.sim.spawners.materials.physics_materials_cfg.{name}' has moved to"
-                " 'isaaclab_isaacsim.sim.spawners.materials.physics_materials_cfg'. Install the"
-                " isaaclab_isaacsim extension or update your import. This forwarding shim is scheduled"
-                " for removal in 4.0."
-            ) from e
-        return getattr(_physx_mat_cfg, name)
+        from . import physx_material_cfg as schema_cfg
+
+        return getattr(schema_cfg, name)
     raise AttributeError(f"module 'isaaclab.sim.spawners.materials.physics_materials_cfg' has no attribute {name!r}")
 
 

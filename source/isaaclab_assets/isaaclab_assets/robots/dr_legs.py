@@ -15,12 +15,12 @@ The following configuration is available:
   12 actuated joints and zero-PD on the 18 passive linkage joints.
 """
 
-from isaaclab_isaacsim.sim.schemas import PhysxRigidBodyCfg
 from isaaclab_newton.sim.schemas import NewtonArticulationCfg
 
 import isaaclab.sim as sim_utils
 from isaaclab.actuators import ImplicitActuatorCfg
 from isaaclab.assets.articulation import ArticulationCfg
+from isaaclab.sim.schemas.physx_schema_cfg import PhysxRigidBodyCfg
 from isaaclab.utils.assets import NEWTON_ASSET_DIR
 
 _DR_LEGS_USD_PATH = f"{NEWTON_ASSET_DIR}/disneyresearch/dr_legs/usd/dr_legs.usda"

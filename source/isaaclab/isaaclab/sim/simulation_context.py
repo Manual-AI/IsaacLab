@@ -16,7 +16,6 @@ from typing import TYPE_CHECKING, Any, ClassVar
 
 import torch
 import warp as wp
-from isaaclab_isaacsim.physics import PhysxCfg
 from isaaclab_visualizers.kit import KitBackendCfg
 
 from .. import cloner
@@ -121,6 +120,8 @@ class SimulationContext:
 
         use_isaac_sim = has_kit()
         if self.cfg.physics is None:
+            from isaaclab_isaacsim.physics import PhysxCfg  # noqa: PLC0415
+
             self.cfg.physics = PhysxCfg()
         elif not isinstance(self.cfg.physics, PhysicsCfg):
             raise TypeError(

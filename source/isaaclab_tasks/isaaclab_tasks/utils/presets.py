@@ -3,9 +3,9 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
+from importlib.util import find_spec
 from typing import Any, ClassVar
 
-from isaaclab_isaacsim.renderers import IsaacRtxRendererCfg, IsaacRtxRendererGlobalSettingsCfg
 from isaaclab_newton.renderers import NewtonOptixRendererCfg, NewtonWarpRendererCfg
 from isaaclab_ov.renderers import OVRTXRendererCfg
 from isaaclab_visualizers.kit import KitBackendCfg
@@ -21,18 +21,24 @@ from isaaclab.visualizers.visualizer_cfg import (
 
 from .hydra import PresetCfg
 
+_HAS_ISAACSIM = find_spec("isaaclab_isaacsim") is not None
+if _HAS_ISAACSIM:
+    from isaaclab_isaacsim.renderers import IsaacRtxRendererCfg, IsaacRtxRendererGlobalSettingsCfg
+
 
 @configclass
 class _AutoRtxRendererCfg(RendererCfg):
     renderer_type: str = "auto_rtx"
-    global_settings: IsaacRtxRendererGlobalSettingsCfg = IsaacRtxRendererGlobalSettingsCfg()
+    if _HAS_ISAACSIM:
+        global_settings: IsaacRtxRendererGlobalSettingsCfg = IsaacRtxRendererGlobalSettingsCfg()
 
 
 @configclass
 class MultiBackendRendererCfg(PresetCfg):
     rtx: _AutoRtxRendererCfg = _AutoRtxRendererCfg()
     ovrtx: OVRTXRendererCfg = OVRTXRendererCfg()
-    isaacsim_rtx: IsaacRtxRendererCfg = IsaacRtxRendererCfg()
+    if _HAS_ISAACSIM:
+        isaacsim_rtx: IsaacRtxRendererCfg = IsaacRtxRendererCfg()
     newton_warp: NewtonWarpRendererCfg = NewtonWarpRendererCfg()
     newton_optix: NewtonOptixRendererCfg = NewtonOptixRendererCfg()
     default: NewtonWarpRendererCfg = NewtonWarpRendererCfg()

@@ -28,7 +28,6 @@ dependencies = [
     "isaaclab-neural",
     "isaaclab-newton",
     "isaaclab-ov",
-    "isaaclab-isaacsim",
     "isaaclab-ppisp",
     "isaaclab-rl",
     "isaaclab-tasks",
@@ -184,6 +183,7 @@ rerun = [
 ]
 
 isaacsim = [
+    "isaaclab-isaacsim",
     "isaacsim[all,extscache]==6.2.0.0",
     "PyJWT[crypto]>=2.15.1,<3",
 ]

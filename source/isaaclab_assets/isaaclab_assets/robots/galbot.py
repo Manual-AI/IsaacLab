@@ -12,11 +12,10 @@ The following configuration parameters are available:
 
 """
 
-from isaaclab_isaacsim.sim.schemas import PhysxCollisionCfg, PhysxRigidBodyCfg
-
 import isaaclab.sim as sim_utils
 from isaaclab.actuators import ImplicitActuatorCfg
 from isaaclab.assets.articulation import ArticulationCfg
+from isaaclab.sim.schemas.physx_schema_cfg import PhysxCollisionCfg, PhysxRigidBodyCfg
 from isaaclab.utils.assets import ISAACLAB_NUCLEUS_DIR
 
 ##

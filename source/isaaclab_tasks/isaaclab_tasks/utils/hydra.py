@@ -33,6 +33,7 @@ import sys
 import warnings
 from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import is_dataclass
+from importlib.util import find_spec
 from types import SimpleNamespace
 from typing import ClassVar
 
@@ -158,6 +159,9 @@ def _kit_selectors_in_use(env_cfg) -> set[str]:
 
     A preset named like a Kit selector can change an unrelated field, so the warning follows the resolved backend.
     """
+    if find_spec("isaaclab_isaacsim") is None:
+        return set()
+
     from isaaclab_isaacsim.physics import PhysxCfg
     from isaaclab_isaacsim.renderers import IsaacRtxRendererCfg
 

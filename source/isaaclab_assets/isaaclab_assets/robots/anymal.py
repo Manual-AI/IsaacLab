@@ -19,13 +19,13 @@ Reference:
 
 """
 
-from isaaclab_isaacsim.sim.schemas import PhysxArticulationCfg, PhysxRigidBodyCfg
 from isaaclab_newton.sim.schemas import NewtonArticulationCfg
 
 import isaaclab.sim as sim_utils
 from isaaclab.actuators import ActuatorNetLSTMCfg, DCMotorCfg
 from isaaclab.assets.articulation import ArticulationCfg
 from isaaclab.sensors import RayCasterCfg
+from isaaclab.sim.schemas.physx_schema_cfg import PhysxArticulationCfg, PhysxRigidBodyCfg
 from isaaclab.utils import replace
 from isaaclab.utils.assets import ISAACLAB_NUCLEUS_DIR
 
