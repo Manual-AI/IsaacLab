@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import importlib
+import importlib.util
 import logging
 import warnings
 from typing import TYPE_CHECKING
@@ -48,16 +49,17 @@ def warn_kit_selector(name: str, stacklevel: int = 2) -> None:
 def get_default_renderer_cfg() -> RendererCfg:
     """Return the default :class:`~isaaclab.renderers.renderer_cfg.RendererCfg` for cameras.
 
-    Lazily imports :mod:`isaaclab_isaacsim.renderers` and returns a new
-    :class:`~isaaclab_isaacsim.renderers.IsaacRtxRendererCfg` instance.
+    Installations with the Isaac Sim bridge keep the Isaac RTX default. Standalone
+    installations use OVRTX.
 
     Returns:
-        A new default Isaac RTX renderer configuration.
-
-    Raises:
-        ImportError: If :mod:`isaaclab_isaacsim.renderers` cannot be imported or does not
-            expose ``IsaacRtxRendererCfg``.
+        A new configuration for the installation's default camera renderer.
     """
+    if importlib.util.find_spec("isaaclab_isaacsim") is None:
+        from isaaclab_ov.renderers import OVRTXRendererCfg  # noqa: PLC0415
+
+        return OVRTXRendererCfg()
+
     try:
         renderers_mod = importlib.import_module("isaaclab_isaacsim.renderers")
     except ImportError as e:
