@@ -333,7 +333,9 @@ class OvPhysxBackend:
         # OVPhysX's process-wide CPU-only mode is irreversible and would block later CUDA scenes.
         self.physx = ovphysx.PhysX(
             config=ovphysx.PhysXConfig(
-                num_threads=8, cooked_collider_cache_dir=cache_dir, carbonite_overrides=carbonite_overrides
+                num_threads=cfg.dispatcher_threads,
+                cooked_collider_cache_dir=cache_dir,
+                carbonite_overrides=carbonite_overrides,
             ),
             active_cuda_gpus=cfg.device.removeprefix("cuda:") if is_gpu else None,
         )
@@ -790,6 +792,7 @@ class OvPhysxManager(PhysicsManager):
         self.backend = sim.get_or_create_backend(
             OvPhysxBackendCfg(
                 device=self._device,
+                dispatcher_threads=self._cfg.dispatcher_threads,
                 cooked_collider_cache_dir=self._cfg.cooked_collider_cache_dir,
             ),
             scene=shared_scene,

@@ -612,6 +612,16 @@ def test_scenes_author_device_dynamics_and_broadphase(monkeypatch, manager, devi
         assert prim.GetAttribute("physxScene:broadphaseType").Get() == broadphase
 
 
+@pytest.mark.parametrize("threads", [0, 8])
+def test_construct_physx_forwards_dispatcher_threads(monkeypatch, manager_module, threads):
+    from isaaclab_ov.physics.ovphysx_manager_cfg import OvPhysxBackendCfg, OvPhysxCfg
+
+    monkeypatch.setattr(manager_module, "ovphysx", _fake_ovphysx_module(lambda: None))
+    assert OvPhysxCfg().dispatcher_threads == OvPhysxBackendCfg(device="cpu").dispatcher_threads == 8
+    backend = manager_module.OvPhysxBackend(OvPhysxBackendCfg(device="cpu", dispatcher_threads=threads))
+    assert backend.physx.config.num_threads == threads
+
+
 def test_construct_physx_forwards_cooked_collider_cache_dir(monkeypatch, manager_module, tmp_path):
     """Configured, default, and unset cache directories reach ``PhysXConfig`` unchanged."""
     from isaaclab_ov.physics.ovphysx_manager_cfg import DEFAULT_COOKED_COLLIDER_CACHE_DIR, OvPhysxBackendCfg, OvPhysxCfg
@@ -891,7 +901,13 @@ def test_warmup_collects_clone_receipt_before_model_init(
         enable_scene_query_support=False,
     )
     sim.get_clone_plan = lambda: None
-    sim.get_or_create_backend = lambda cfg, *, scene: backend
+    monkeypatch.setattr(manager._cfg, "dispatcher_threads", 0)
+
+    def get_backend(cfg, *, scene):
+        assert cfg.dispatcher_threads == 0
+        return backend
+
+    sim.get_or_create_backend = get_backend
     monkeypatch.setattr(manager, "_device", "cuda:0")
     monkeypatch.setattr(manager, "_clone_recipes", clones)
     monkeypatch.setattr(manager_module, "_serialize_stage", lambda *args, **kwargs: ("#usda 1.0", clones))
