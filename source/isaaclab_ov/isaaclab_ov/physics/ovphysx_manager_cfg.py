@@ -35,6 +35,9 @@ class OvPhysxBackendCfg(BackendCfg):
     device: str = MISSING
     """Normalized device: ``cpu`` or ``cuda:<index>``."""
 
+    dispatcher_threads: int = 8
+    """Number of PhysX CPU dispatcher workers. Zero executes dispatcher tasks on the stepping thread."""
+
     cooked_collider_cache_dir: str | None = DEFAULT_COOKED_COLLIDER_CACHE_DIR
     """Cooked-collider cache location, fixed by the first runtime created in the process."""
 
@@ -51,6 +54,9 @@ class OvPhysxCfg(PhysicsCfg):
     """
 
     class_type = "{DIR}.ovphysx_manager:OvPhysxManager"
+
+    dispatcher_threads: int = 8
+    """Number of PhysX CPU dispatcher workers requested when constructing the native runtime."""
 
     legacy_joint_friction_replacements: dict[str, tuple[float, float, float]] = {}
     """Explicit migration values for legacy USD joint friction.
